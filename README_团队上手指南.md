@@ -4,6 +4,17 @@
 
 ---
 
+## 换成自己的商品
+
+先用虚构的折叠杯通跑一次。需要 Python 3.9+ 和 openpyxl。在仓库外复制并改写 [JSON 样例](scripts/input.example.json)，按[字段说明和验收办法](references/04_workbook-architecture-and-tracking.md)核对后再配置。省略 --input 会生成原七任务演示，演示中的参数、售后承诺、目标和问法只适用于演示，不能直接沿用到其他商品。
+
+```sh
+python3 -m pip install openpyxl
+python3 scripts/build_task_library_workbook.py --input scripts/input.example.json --output example.xlsx
+```
+
+每个单品从真实会话重新提炼任务。人工客服和机器人都需要覆盖，已有机器人配置先查重。模板外的问题先登记在总览底部，保留未归类问法和处理依据。客服维护答案，运营补真实漏答案例并改页面。上线前按相同问法分别测试人工、机器人和页面。
+
 ## 一、什么时候用这个 Skill？
 
 只要遇到以下任一场景，直接对装好本 Skill 的 AI 发出指令即可：

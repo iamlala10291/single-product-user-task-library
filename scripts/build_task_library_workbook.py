@@ -8,10 +8,14 @@
 说明：
 - 默认内置一套脱敏后的完整 8-Sheet 样板数据（00_大盘与任务追踪图表 + T1~T7 独立任务剧本），
   完整保留五段式纵深结构、纵向合并单元格、策略思考栏、衍生追问与应急预案、以及 3 张原生动态图表。
-- 复用至任意新单品时，只需复制本脚本或将 JSON 配置文件替换为目标单品的真实数据与话术即可。
+- 复用至任意新单品时，使用 --input scripts/input.example.json，示例与业务输入不混用。
 """
 
 import argparse
+import json
+import re
+from pathlib import Path
+from openpyxl.worksheet.datavalidation import DataValidation
 import openpyxl
 from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
 from openpyxl.utils import get_column_letter
@@ -22,7 +26,7 @@ from openpyxl.chart import BarChart, LineChart, Reference
 # ==============================================================================
 PRODUCT_META = {
     "name": "示例单品·纯体外吮吸小玩具",
-    "window": "近3个月严格纯售前样本（示例）",
+    "window": "演示数据，周表仅展示部分周期，参数及政策须重新核实",
     "n_total": 1353,
     "overall_cvr": 0.378,
     "phase1_target": 0.41,
@@ -59,25 +63,25 @@ CONFLICTS_DEMO = [
     ("冲突2：分贝口径", "知识库/机器人/人工分贝口径不一致", "只报登记值（示例50分贝）+档位环境边界，严禁写成实测或编造≤45dB专款", "已校准"),
     ("冲突3：充放电时长", "旧口径1h/2h与2h/1.5h打架", "统一为充约90分钟/用约120分钟，并补充电三态灯", "已校准"),
     ("冲突4：档位参数", "主图卖点与模式栏档位描述不一致", "未拍板前统一写「多档可调、吸震可分控」，具体数字待产研定死", "待拍板"),
-    ("冲突5：清洗与面单", "旧机器人错写「避开吸口」且AI乱改面单品名", "强制原问答锁死「生活用品」+清洗避开DC孔", "已校准"),
+    ("冲突5：清洗与面单", "旧机器人错写「避开吸口」且AI乱改面单品名", "按平台、发货仓核实面单并复核商品说明书", "已校准"),
     ("冲突6：快充口径", "旧话术要求买5V1A/5V2A慢充头、严禁快充头", "合规快充头可用（不伤机不提速，无需买慢充头），避开双头C转C线与充电宝C口，按出库批次核对", "已校准"),
-    ("冲突7：重量口径", "话术写净重128g，但登记含包装仅0.12kg", "统一写含包装约120g；净重待实测后再补", "已校准"),
+    ("冲突7：重量口径", "话术写净重128g，但登记含包装仅0.12kg", "分别核对含包装重量和净重，后者待实测", "已校准"),
 ]
 
 # 通用复用积木（保持跨 Sheet 口径 100% 一致）
 COMMON_PRIVACY = (
     "【隐私发货·通用复用】", "保密外箱与面单显示", "单品_隐私发货",
-    "完全放心！全程纯空白无敏纸箱发货，外箱无任何店铺名和敏感词，快递面单固定写「生活用品」并隐藏真实手机号，放驿站/快递柜或家人代收都看不出来～",
-    "空白外箱+脱敏面单实拍图", "锁死唯一口径「生活用品」，发实拍图秒定心（全任务通用一致）", "大模型曾乱改面单品名", 0.825
+    "您主要担心外箱、面单，还是代收通知？我按您的平台和发货仓核对具体显示内容。",
+    "空白外箱+脱敏面单实拍图", "按实际平台与仓库确认，提供脱敏示意图", "大模型曾乱改面单品名", 0.825
 )
 COMMON_WARRANTY = (
-    "【权威背书·通用复用】", "拆封不退解释 + 一年质保只换不修", "单品_质保退换",
-    "贴身私密品涉及卫生安全，拆封后确实无法7天无理由退换（这也是100%保证您收到绝不是别人退过的二手货）。但品质您放心，享官方【一年质保，非人为质量问题只换不修】！",
-    "质保服务承诺卡", "把“拆封不退”反转成100%全新安全感，用“只换不修”兜底品质", "旧版生硬拒绝退货", 0.600
+    "【权威背书·通用复用】", "退换与质保范围", "单品_质保退换",
+    "您是担心不合适，还是遇到了质量问题？我先按这款的订单和平台规则核对适用的售后方式。",
+    "质保服务承诺卡", "区分退换原因与适用规则", "旧版生硬拒绝退货", 0.600
 )
 COMMON_GENUINE = (
     "【权威背书·通用复用】", "官方正品 + 一次性防拆塑封", "单品_全新防二手",
-    "官方旗舰店直发，每台出厂都有完整一次性塑封，拆封即破不可复原；品牌承诺退货必销毁，绝无二次销售，保证您收到100%全新！",
+    "您想了解哪款的包装？我可以帮您核对封签位置和收货检查方法。",
     "", "消除二手翻新焦虑，建立品牌信任", "新增", 0.444
 )
 COMMON_WASH = (
@@ -350,7 +354,106 @@ TASK_SHEETS = [
 ]
 
 
-def build_workbook(out_path: str):
+
+def prepare(config):
+    """Derive rates from counts. Tasks can overlap and need not cover the entire cohort."""
+    def prose(v):
+        if not isinstance(v, str) or not v.strip() or len(v) > 32767:
+            raise ValueError("需要非空文字")
+        return v
+
+    def counts(n, converted, upper=None):
+        if type(n) is not int or type(converted) is not int or not 0 <= converted <= n or not n:
+            raise ValueError("需提供正整数会话数，成交会话数应介于 0 和会话数之间")
+        if upper and (converted > upper[1] or n-converted > upper[0]-upper[1]):
+            raise ValueError("明细计数与上级样本不一致")
+
+    def rate(v):
+        if type(v) not in (int, float) or not 0 <= v <= 1:
+            raise ValueError("比例填写 0 到 1 的数值")
+        return v
+
+    def columns(row, size):
+        if not isinstance(row, list) or len(row) != size:
+            raise ValueError(f"需要 {size} 列")
+
+    weeks = config['weeks']
+    if not isinstance(weeks, list) or not weeks:
+        raise ValueError("缺少调前周数据")
+    labels = set()
+    for row in weeks:
+        columns(row, 3)
+        if prose(row[0]) in labels:
+            raise ValueError("周期重复")
+        labels.add(row[0])
+        counts(*row[1:])
+    total = sum(w[1] for w in weeks)
+    sales = sum(w[2] for w in weeks)
+    meta = dict(name=prose(config['name']), window=prose(config['window']),
+                phase1_target=rate(config['phase1_target']), final_target=rate(config['final_target']),
+                n_total=total, overall_cvr=sales/total)
+    tasks, names = {}, {'00_大盘与任务追踪图表'}
+    for task in config['tasks']:
+        for k in ('tid','sheet_name','title','who','what','how','strategy','red_alert'):
+            prose(task[k])
+        tid, name = task['tid'], task['sheet_name'].casefold()
+        if tid in tasks or name in names or len(name)>31 or re.search(r"[\\/*?:\[\]]",name) or name.strip("'") != name:
+            raise ValueError("任务码重复或工作表名称重复、过长、含非法字符")
+        names.add(name)
+        n, paid = task['n'], task['converted']
+        counts(n, paid, (total, sales))
+        if not task['rows']:
+            raise ValueError("任务缺少话术")
+        for i, row in enumerate(task['rows']):
+            columns(row, 9)
+            if not all(isinstance(x, str) and len(x)<=32767 for x in row[:8]):
+                raise ValueError("话术前八列应为文字")
+            for j in (2,3,4,6):
+                prose(row[j])
+            if not i:
+                prose(row[0])
+                prose(row[1])
+            if row[8] is not None:
+                rate(row[8])
+        tasks[tid] = dict(task, pct=n/total, cvr=paid/n)
+    scenes, codes = [], set()
+    for sc in config['scenes']:
+        code, tid = prose(sc['code']), sc['tid']
+        if code in codes or tid not in tasks:
+            raise ValueError("场景码重复或任务码不存在")
+        codes.add(code)
+        n, paid = sc['n'], sc['converted']
+        counts(n, paid, (tasks[tid]['n'], tasks[tid]['converted']))
+        scenes.append((code,tid,prose(sc['name']),n,n/total,paid/n,prose(sc['action'])))
+    if not tasks or not scenes:
+        raise ValueError("至少提供一个任务和一个追踪场景")
+    conflicts = config.get('conflicts', [])
+    for row in conflicts:
+        columns(row, 4)
+        for v in row:
+            prose(v)
+    return meta, weeks, list(tasks.values()), sorted(scenes,key=lambda x:x[5]), conflicts
+
+
+def build_workbook(out_path: str, config=None):
+    if config is None:
+        meta, weeks, tasks, scenes, conflicts = PRODUCT_META, WEEKLY_DEMO, TASK_SHEETS, TOP10_RED_SCENES, CONFLICTS_DEMO
+    else:
+        meta, weeks, tasks, scenes, conflicts = prepare(config)
+    # Only formulas constructed by this script may execute. Keep imported text literal.
+    def write_cell(ws, row, column, value, formula=False):
+        cell = ws.cell(row, column, value)
+        if isinstance(value, str) and not formula:
+            cell.data_type = 's'
+        return cell
+
+    def latest(row, columns):
+        # Individual weeks are rates. Never average them or substitute the baseline.
+        result = '""'
+        for col in columns:
+            result = f'IF(ISNUMBER({col}{row}),{col}{row},{result})'
+        return '=' + result
+
     wb = openpyxl.Workbook()
 
     NAVY = PatternFill("solid", fgColor="1F4E79")
@@ -381,14 +484,14 @@ def build_workbook(out_path: str):
     WRAP_CTR = Alignment(wrap_text=True, vertical="center", horizontal="center")
     WRAP_ML = Alignment(wrap_text=True, vertical="center", horizontal="left")
 
-    overall = PRODUCT_META["overall_cvr"]
+    overall = meta["overall_cvr"]
 
     def cvr_style(cvr):
         if cvr is None:
             return SUB, GRAY_F
         if cvr < overall:
             return PINK, PINK_B
-        if cvr < 0.50:
+        if cvr < meta["final_target"]:
             return WARN, AMBER_B
         return TRACK, GREEN_B
 
@@ -407,30 +510,30 @@ def build_workbook(out_path: str):
     ws0.views.sheetView[0].showGridLines = True
 
     ws0.merge_cells("A1:M1")
-    ws0["A1"] = f"{PRODUCT_META['name']}｜用户任务总览、周度大盘 & 话术调优效果追踪（自动化图表）"
+    ws0["A1"] = f"{meta['name']}｜用户任务总览、周度大盘 & 话术调优效果追踪（自动化图表）"
     ws0["A1"].font = TITLE_F
     ws0["A1"].alignment = WRAP_ML
     ws0.row_dimensions[1].height = 28
 
     ws0.merge_cells("A2:M2")
     ws0["A2"] = (
-        f"【严格口径】{PRODUCT_META['window']}｜严格纯售前 N={PRODUCT_META['n_total']}｜"
-        f"全品当日成交率基线：{overall*100:.1f}%（一期目标 {PRODUCT_META['phase1_target']*100:.0f}% / 终期目标 {PRODUCT_META['final_target']*100:.0f}%｜机器人命中率≥85%）"
+        f"【严格口径】{meta['window']}｜严格纯售前 N={meta['n_total']}｜"
+        f"全品当日成交率基线：{overall*100:.1f}%（一期目标 {meta['phase1_target']*100:.0f}% / 终期目标 {meta['final_target']*100:.0f}%｜按会话去重，任务可重叠）"
     )
     ws0["A2"].font = GRAY_F
     ws0["A2"].fill = SUB
     ws0["A2"].alignment = WRAP_ML
-    ws0.row_dimensions[2].height = 26
+    ws0.row_dimensions[2].height = 42
 
     ws0.merge_cells("A4:M4")
-    ws0["A4"] = "一、7大用户任务总览 & 调前/调后成效追踪（每个任务对应独立 Sheet，填入调后周数自动刷新图表）"
+    ws0["A4"] = "一、每项任务对应一张表。填入调后各周成交率，未测留空，变化按最新有数据周计算。"
     ws0["A4"].font = STAGE_F
     ws0["A4"].fill = STAGE_FILL
     ws0["A4"].alignment = WRAP_ML
     ws0.row_dimensions[4].height = 24
 
-    th = ["任务码", "对应话术Sheet", "任务会话数", "占纯售前%", "调前基线\n当日成交率", "对比全品", "状态", "核心红灯诊断", "上线日", "调后W1", "调后W2", "调后最新\n成交率", "净提升(pp)"]
-    ws0.row_dimensions[5].height = 28
+    th = ["任务码", "对应话术Sheet", "任务会话数", "占纯售前%", "调前基线\n当日成交率", "对比全品", "状态", "核心红灯诊断", "上线日", "调后W1", "调后W2", "调后W3", "调后W4", "调后最新\n成交率", "变化(pp)"]
+    ws0.row_dimensions[5].height = 38
     for i, h in enumerate(th, 1):
         c = ws0.cell(row=5, column=i, value=h)
         c.fill = GREEN_HDR if i >= 9 else NAVY
@@ -439,59 +542,61 @@ def build_workbook(out_path: str):
         c.border = BORDER
 
     r = 6
-    for t in TASK_SHEETS:
+    for t in tasks:
         cf, cfont = cvr_style(t["cvr"])
-        tag = "🔴低于全品" if t["cvr"] < overall else ("🟡持平待提" if t["cvr"] < 0.50 else "🟢高转化")
-        ws0.row_dimensions[r].height = 25
+        tag = "🔴低于全品" if t["cvr"] < overall else ("🟡未达目标" if t["cvr"] < meta["final_target"] else "🟢高转化")
+        ws0.row_dimensions[r].height = 48
         vals = [
             t["tid"], t["sheet_name"], t["n"], t["pct"], t["cvr"], f"=E{r}-{overall}", tag, t["red_alert"],
-            "待填", None, None, f"=IF(COUNTA(J{r}:K{r})=0,E{r},AVERAGE(J{r}:K{r}))",
-            f'=IF(COUNTA(J{r}:K{r})=0,"待回填",(L{r}-E{r})*100)'
+            "待填", None, None, None, None, latest(r,"JKLM"),
+            f'=IF(NOT(ISNUMBER(N{r})),"待回填",(N{r}-E{r})*100)'
         ]
         for ci, v in enumerate(vals, 1):
-            cell = ws0.cell(row=r, column=ci, value=v)
+            cell = write_cell(ws0, r, ci, v, ci in (6,14,15))
             cell.font = BOLD_F if ci <= 2 else BODY_F
             cell.border = BORDER
             cell.alignment = WRAP_CTR if ci not in (2, 8) else WRAP_ML
-            if ci in (4, 5, 10, 11, 12): cell.number_format = "0.0%"
+            if ci in (4, 5, 10, 11, 12, 13, 14): cell.number_format = "0.0%"
             elif ci == 6: cell.number_format = "+0.0%;-0.0%;0.0%"
-            elif ci == 13: cell.number_format = "+0.0;-0.0;0.0"
+            elif ci == 15: cell.number_format = "+0.0;-0.0;0.0"
             if ci in (5, 7): cell.fill, cell.font = cf, cfont
             elif ci >= 9: cell.fill = TRACK
         r += 1
 
+    last_task = r - 1
+    weekly = last_task + 3
     # Weekly trend
-    ws0.merge_cells("A15:H15")
-    ws0["A15"] = "二、全品周度当日成交率趋势（历史周 + 调后W1~W4追踪）"
-    ws0["A15"].font = STAGE_F
-    ws0["A15"].fill = STAGE_FILL
-    ws0["A15"].alignment = WRAP_ML
-    ws0.row_dimensions[15].height = 24
+    ws0.merge_cells(f"A{weekly}:H{weekly}")
+    ws0[f"A{weekly}"] = "二、全品周度当日成交率趋势（历史周 + 调后W1~W4追踪）"
+    ws0[f"A{weekly}"].font = STAGE_F
+    ws0[f"A{weekly}"].fill = STAGE_FILL
+    ws0[f"A{weekly}"].alignment = WRAP_ML
+    ws0.row_dimensions[weekly].height = 24
 
     wh = ["周期", "阶段", "纯售前会话", "当日下单", "全品当日成交率", "一期目标", "终期目标", "机器人命中率"]
-    ws0.row_dimensions[16].height = 26
+    ws0.row_dimensions[weekly+1].height = 26
     for i, h in enumerate(wh, 1):
-        c = ws0.cell(row=16, column=i, value=h)
+        c = ws0.cell(row=weekly+1, column=i, value=h)
         c.fill = GREEN_HDR if i == 8 else NAVY
         c.font = WHITE_B
         c.alignment = WRAP_CTR
         c.border = BORDER
 
-    wr = 17
-    for lbl, n, o in WEEKLY_DEMO:
+    wr = weekly + 2
+    for lbl, n, o in weeks:
         ws0.row_dimensions[wr].height = 21
-        vals = [lbl, "调前历史", n, o, f"=IF(C{wr}=0,0,D{wr}/C{wr})", PRODUCT_META["phase1_target"], PRODUCT_META["final_target"], None]
+        vals = [lbl, "调前历史", n, o, f'=IF(AND(COUNT(C{wr}:D{wr})=2,C{wr}>0,D{wr}>=0,D{wr}<=C{wr}),D{wr}/C{wr},"")' , meta["phase1_target"], meta["final_target"], None]
         for ci, v in enumerate(vals, 1):
-            c = ws0.cell(row=wr, column=ci, value=v)
+            c = write_cell(ws0, wr, ci, v, ci == 5)
             c.font, c.border, c.alignment = BODY_F, BORDER, WRAP_CTR
             if ci in (5, 6, 7, 8): c.number_format = "0.0%"
             if wr % 2 == 0: c.fill = ZEBRA
         wr += 1
     for lbl in ["调后W1", "调后W2", "调后W3", "调后W4"]:
         ws0.row_dimensions[wr].height = 21
-        vals = [lbl, "调后追踪", None, None, f'=IF(C{wr}="",NA(),D{wr}/C{wr})', PRODUCT_META["phase1_target"], PRODUCT_META["final_target"], None]
+        vals = [lbl, "调后追踪", None, None, f'=IF(AND(COUNT(C{wr}:D{wr})=2,C{wr}>0,D{wr}>=0,D{wr}<=C{wr}),D{wr}/C{wr},"")', meta["phase1_target"], meta["final_target"], None]
         for ci, v in enumerate(vals, 1):
-            c = ws0.cell(row=wr, column=ci, value=v)
+            c = write_cell(ws0, wr, ci, v, ci == 5)
             c.font, c.fill, c.border, c.alignment = (GREEN_B if ci <= 2 else BODY_F), TRACK, BORDER, WRAP_CTR
             if ci in (5, 6, 7, 8): c.number_format = "0.0%"
         wr += 1
@@ -500,13 +605,13 @@ def build_workbook(out_path: str):
     # TOP10 red scenes
     s_start = last_wr + 2
     ws0.merge_cells(f"A{s_start}:M{s_start}")
-    ws0[f"A{s_start}"] = "三、TOP10红灯低转化场景「调前基线 vs 调后成效」重点追踪"
+    ws0[f"A{s_start}"] = "三、细分场景「调前基线 vs 调后成效」重点追踪"
     ws0[f"A{s_start}"].font, ws0[f"A{s_start}"].fill, ws0[f"A{s_start}"].alignment = STAGE_F, STAGE_FILL, WRAP_ML
     ws0.row_dimensions[s_start].height = 24
 
     sh_r = s_start + 1
-    sh = ["场景码", "所属任务", "细分场景名称", "调前会话", "占比%", "调前基线\n成交率", "状态", "上线日期", "调后W1", "调后W2", "调后最新\n成交率", "净提升(pp)", "改造动作摘要"]
-    ws0.row_dimensions[sh_r].height = 26
+    sh = ["场景码", "所属任务", "细分场景名称", "调前会话", "占比%", "调前基线\n成交率", "状态", "上线日期", "调后W1", "调后W2", "调后W3", "调后W4", "调后最新\n成交率", "变化(pp)", "改造动作摘要"]
+    ws0.row_dimensions[sh_r].height = 38
     for i, h in enumerate(sh, 1):
         c = ws0.cell(row=sh_r, column=i, value=h)
         c.fill = GREEN_HDR if i >= 8 else NAVY
@@ -514,16 +619,16 @@ def build_workbook(out_path: str):
 
     sr = sh_r + 1
     first_sr = sr
-    for code, tid, name, cnt, pct, cvr, act in TOP10_RED_SCENES:
+    for code, tid, name, cnt, pct, cvr, act in scenes:
         cf, cfont = cvr_style(cvr)
-        ws0.row_dimensions[sr].height = 22
-        vals = [code, tid, name, cnt, pct, cvr, "🔴低于全品" if cvr < overall else "🟡贴线待提", "待填", None, None, f"=IF(COUNTA(I{sr}:J{sr})=0,F{sr},AVERAGE(I{sr}:J{sr}))", f'=IF(COUNTA(I{sr}:J{sr})=0,"待回填",(K{sr}-F{sr})*100)', act]
+        ws0.row_dimensions[sr].height = 55
+        vals = [code, tid, name, cnt, pct, cvr, "🔴低于全品" if cvr < overall else "达到全品基线", "待填", None, None, None, None, latest(sr,"IJKL"), f'=IF(NOT(ISNUMBER(M{sr})),"待回填",(M{sr}-F{sr})*100)', act]
         for ci, v in enumerate(vals, 1):
-            c = ws0.cell(row=sr, column=ci, value=v)
+            c = write_cell(ws0, sr, ci, v, ci in (13,14))
             c.font, c.border = BODY_F, BORDER
-            c.alignment = WRAP_CTR if ci not in (3, 13) else WRAP_ML
-            if ci in (5, 6, 9, 10, 11): c.number_format = "0.0%"
-            elif ci == 12: c.number_format = "+0.0;-0.0;0.0"
+            c.alignment = WRAP_CTR if ci not in (3, 15) else WRAP_ML
+            if ci in (5, 6, 9, 10, 11, 12, 13): c.number_format = "0.0%"
+            elif ci == 14: c.number_format = "+0.0;-0.0;0.0"
             if ci in (6, 7): c.fill, c.font = cf, cfont
             elif ci >= 8: c.fill = TRACK
         sr += 1
@@ -535,15 +640,15 @@ def build_workbook(out_path: str):
     ws0[f"A{cf_start}"].font, ws0[f"A{cf_start}"].fill, ws0[f"A{cf_start}"].alignment = PINK_B, PINK, WRAP_ML
     ws0.row_dimensions[cf_start].height = 24
     cfr = cf_start + 1
-    for title, detail, act, status in CONFLICTS_DEMO:
-        ws0.row_dimensions[cfr].height = 24
+    for title, detail, act, status in conflicts:
+        ws0.row_dimensions[cfr].height = 62
         ws0.merge_cells(f"B{cfr}:G{cfr}")
         ws0.merge_cells(f"H{cfr}:K{cfr}")
         ws0.merge_cells(f"L{cfr}:M{cfr}")
-        ws0.cell(row=cfr, column=1, value=title).font = PINK_B
-        ws0.cell(row=cfr, column=2, value=detail).font = BODY_F
-        ws0.cell(row=cfr, column=8, value=act).font = BODY_F
-        ws0.cell(row=cfr, column=12, value=status).font = GREEN_B
+        write_cell(ws0, cfr, 1, title).font = PINK_B
+        write_cell(ws0, cfr, 2, detail).font = BODY_F
+        write_cell(ws0, cfr, 8, act).font = BODY_F
+        write_cell(ws0, cfr, 12, status).font = GREEN_B
         for ci in range(1, 14):
             cell = ws0.cell(row=cfr, column=ci)
             cell.border = BORDER
@@ -552,47 +657,69 @@ def build_workbook(out_path: str):
             elif ci >= 12: cell.fill = TRACK
         cfr += 1
 
+    # Keep unmatched customer questions visible without creating artificial tasks.
+    backlog = cfr + 1
+    ws0.merge_cells(f"A{backlog}:O{backlog}")
+    heading = ws0.cell(backlog, 1, "五、未覆盖问法与复核记录｜每轮保留旧版，用同一组问法复测人工、机器人和页面")
+    heading.fill, heading.font = STAGE_FILL, STAGE_F
+    for i, label in enumerate(["日期", "证据代号", "脱敏问法", "所属任务", "场景或待判", "实际问题",
+                               "人工作答", "机器人作答", "页面缺口", "修订前", "拟改版", "负责人",
+                               "核准依据", "上线日期", "复测结果"], 1):
+        cell = ws0.cell(backlog+1, i, label)
+        cell.fill, cell.font, cell.alignment = NAVY, WHITE_B, WRAP_CTR
+        for n in range(backlog+2, backlog+12):
+            entry = ws0.cell(n, i)
+            entry.border, entry.alignment, entry.number_format = BORDER, WRAP_ML, "@"
+            ws0.row_dimensions[n].height = 46
+
     # 3 Live Charts
     ch1 = LineChart()
     ch1.title = "全品周度当日成交率趋势 vs 目标线"
     ch1.style = 10
     ch1.y_axis.number_format = "0%"
-    ch1.add_data(Reference(ws0, min_col=5, max_col=7, min_row=16, max_row=last_wr), titles_from_data=True)
-    ch1.set_categories(Reference(ws0, min_col=1, min_row=17, max_row=last_wr))
+    ch1.add_data(Reference(ws0, min_col=5, max_col=7, min_row=weekly+1, max_row=last_wr), titles_from_data=True)
+    ch1.set_categories(Reference(ws0, min_col=1, min_row=weekly+2, max_row=last_wr))
     ch1.width, ch1.height = 16, 9
-    ws0.add_chart(ch1, "J15")
+    ws0.add_chart(ch1, "Q42")
 
     ch2 = BarChart()
     ch2.type = "col"
-    ch2.title = "7大用户任务：调前基线 vs 调后最新成交率"
+    ch2.title = "用户任务：调前基线 vs 调后最新成交率"
     ch2.style = 10
     ch2.y_axis.number_format = "0%"
-    ch2.add_data(Reference(ws0, min_col=5, min_row=5, max_row=12), titles_from_data=True)
-    ch2.add_data(Reference(ws0, min_col=12, min_row=5, max_row=12), titles_from_data=True)
-    ch2.set_categories(Reference(ws0, min_col=1, min_row=6, max_row=12))
+    ch2.add_data(Reference(ws0, min_col=5, min_row=5, max_row=last_task), titles_from_data=True)
+    ch2.add_data(Reference(ws0, min_col=14, min_row=5, max_row=last_task), titles_from_data=True)
+    ch2.set_categories(Reference(ws0, min_col=1, min_row=6, max_row=last_task))
     ch2.width, ch2.height = 15, 8.5
-    ws0.add_chart(ch2, "O4")
+    ws0.add_chart(ch2, "Q4")
 
     ch3 = BarChart()
     ch3.type = "bar"
-    ch3.title = "TOP10红灯场景：调前基线 vs 调后成效"
+    ch3.title = "细分场景：调前基线 vs 调后成效"
     ch3.style = 10
     ch3.x_axis.number_format = "0%"
-    ch3.add_data(Reference(ws0, min_col=6, min_row=sh_r, max_row=first_sr + 9), titles_from_data=True)
-    ch3.add_data(Reference(ws0, min_col=11, min_row=sh_r, max_row=first_sr + 9), titles_from_data=True)
-    ch3.set_categories(Reference(ws0, min_col=3, min_row=first_sr, max_row=first_sr + 9))
-    ch3.width, ch3.height = 15, 10.5
-    ws0.add_chart(ch3, "O22")
+    ch3.add_data(Reference(ws0, min_col=6, min_row=sh_r, max_row=sr - 1), titles_from_data=True)
+    ch3.add_data(Reference(ws0, min_col=13, min_row=sh_r, max_row=sr - 1), titles_from_data=True)
+    ch3.set_categories(Reference(ws0, min_col=3, min_row=first_sr, max_row=sr - 1))
+    ch3.width, ch3.height = 15, 10.0
+    ws0.add_chart(ch3, "Q22")
 
-    for i, w in enumerate([11, 20, 24, 10, 12, 11, 12, 32, 11, 10, 10, 12, 24], 1):
+    for i, w in enumerate([16, 24, 24, 12, 15, 13, 16, 32, 13, 12, 12, 12, 13, 14, 28], 1):
         ws0.column_dimensions[get_column_letter(i)].width = w
     ws0.freeze_panes = "A6"
+    rates = DataValidation(type="decimal", operator="between", formula1="0", formula2="1", allow_blank=True)
+    rates.showErrorMessage = True
+    rates.error = "请输入百分比或 0 到 1 的小数"
+    ws0.add_data_validation(rates)
+    rates.add(f"J6:M{last_task}")
+    rates.add(f"I{first_sr}:L{sr-1}")
+    rates.add(f"H{weekly+2}:H{last_wr}")
 
     # --- Task Sheets T1..T7 ---
-    task_headers = ["一、对话阶段", "二、用户场景/顾虑", "三、细分场景与衍生追问", "团队快捷编码", "标准话术（可直接复制使用）", "配套图文/素材", "设计逻辑（为什么这么写）", "现有旧话术漏洞", "当前场景\n当日成交率", "调后最新\n成交率"]
+    task_headers = ["一、对话阶段", "二、用户场景/顾虑", "三、细分场景与衍生追问", "团队快捷编码", "候选话术（核准后使用）", "配套图文/素材", "设计逻辑（为什么这么写）", "现有旧话术漏洞", "当前场景\n当日成交率", "调后最新\n成交率"]
     col_wt = [16, 18, 22, 18, 46, 18, 28, 20, 12, 11]
 
-    for t in TASK_SHEETS:
+    for t in tasks:
         ws = wb.create_sheet(t["sheet_name"])
         ws.views.sheetView[0].showGridLines = True
         diff = (t["cvr"] - overall) * 100
@@ -608,7 +735,7 @@ def build_workbook(out_path: str):
         ws.row_dimensions[1].height = 64
 
         ws.merge_cells("A2:J2")
-        ws["A2"] = t["strategy"]
+        write_cell(ws, 2, 1, t["strategy"])
         ws["A2"].font = Font(name="PingFang SC", size=9.5, bold=True, color="7A4300")
         ws["A2"].fill, ws["A2"].alignment = WARN, WRAP_ML
         ws.row_dimensions[2].height = 46
@@ -626,7 +753,7 @@ def build_workbook(out_path: str):
             est_lines = max(len(script) // 28 + script.count("\n") + 1, len(logic) // 18 + 1, 2)
             ws.row_dimensions[r].height = max(38, min(115, est_lines * 15.5))
             for col_i, v in enumerate(vals, 1):
-                cell = ws.cell(row=r, column=col_i, value=v)
+                cell = write_cell(ws, r, col_i, v)
                 cell.border = BORDER
                 if col_i == 1: cell.font, cell.fill, cell.alignment = STAGE_F, STAGE_FILL, WRAP_CTR
                 elif col_i == 2: cell.font, cell.fill, cell.alignment = CAT_F, CAT_FILL, WRAP_CTR
@@ -669,5 +796,14 @@ def build_workbook(out_path: str):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Build Single-Product User Task Library Excel Workbook")
     parser.add_argument("--output", default="./single_product_task_library_demo.xlsx", help="Output .xlsx path")
+    parser.add_argument("--input", type=Path, help="Local JSON, see scripts/input.example.json")
     args = parser.parse_args()
-    build_workbook(args.output)
+    if args.input and args.input.resolve() == Path(args.output).resolve():
+        parser.error("输入和输出不能同名")
+    try:
+        config = json.loads(args.input.read_text(encoding="utf-8-sig")) if args.input else None
+        if args.input and not isinstance(config, dict):
+            raise ValueError("输入应为 JSON 对象")
+        build_workbook(args.output, config)
+    except (ValueError, TypeError, KeyError, OSError) as exc:
+        parser.error(str(exc))
