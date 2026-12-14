@@ -26,7 +26,8 @@ python3 scripts/build_task_library_workbook.py --input scripts/input.example.jso
 | 你的任务目标 | 先读哪个文档 | 核心产出物 |
 | :--- | :--- | :--- |
 | 锁严格纯售前口径、避开转人工率/短周期坑、拆 3 大类与任务/场景转化率、查事实冲突 | [references/01_data-caliber-and-task-mining.md](references/01_data-caliber-and-task-mining.md) | 全品/任务/场景三层转化基线、追问共现表、事实冲突拍板清单 |
-| 结合销售心法+同理心写五段式话术、拆冰山顾虑、写多轮条件分支、管第 1–4 版迭代、校准克制风格 | [references/02_script-design-and-style-guide.md](references/02_script-design-and-style-guide.md) | 一任务一 Sheet 深度策略栏 + 五段式话术 + 衍生追问分支 + 版本演进记录 |
+| 结合销售心法+同理心写五段式话术、拆冰山顾虑、管第 1–4 版迭代、校准克制风格 | [references/02_script-design-and-style-guide.md](references/02_script-design-and-style-guide.md) | 销售四部曲(SPIN/LSCPA/FABE)、情绪三步SOP、DISC切换、冰山三层拆解、口径漂移校准与1–4版演进 |
+| 写“客户回复什么→怎么跟”多轮条件分支树 & Bad→Good 话术改写演练 | [references/02b_multi-turn-branches-and-rewrites.md](references/02b_multi-turn-branches-and-rewrites.md) | 4 套高频多轮分支决策树 + 5 组敷衍→及格→满分逐句改写拆解 |
 | 设计图文结合话术、750px 边界说明卡、私密合规红线、智能客服强制原问答与运营页面反哺 | [references/03_visual-cards-and-cross-team-loop.md](references/03_visual-cards-and-cross-team-loop.md) | 750px 图文卡清单、图文发送节奏、强制原问答清单、详情页/彩盒优化回传 |
 | 搭建「00_大盘图表 + N 个一任务一 Sheet」多表结构与 3 张原生动态图表 | [references/04_workbook-architecture-and-tracking.md](references/04_workbook-architecture-and-tracking.md) | 可导入钉钉/飞书/Excel 的多 Sheet 工作簿与自动公式看板 |
 | 查看经过实战打磨的 7 大用户任务完整脱敏样板（含全部衍生追问与应急预案） | [references/05_complete-benchmark-playbook.md](references/05_complete-benchmark-playbook.md) | 7 大人群完整剧本范本（可直接照结构复刻到新单品） |

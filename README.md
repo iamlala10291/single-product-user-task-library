@@ -46,7 +46,8 @@ single-product-user-task-library/
 ├── install.ps1                                      # Windows PowerShell 一键安装脚本
 ├── references/
 │   ├── 01_data-caliber-and-task-mining.md           # 严格纯售前锁口径、3 大避坑铁律与 5 类事实冲突
-│   ├── 02_script-design-and-style-guide.md          # 销售心法、冰山同理心、多轮条件分支、6 大风格铁律与 1-4 版迭代
+│   ├── 02_script-design-and-style-guide.md          # 销售四部曲(SPIN/LSCPA/FABE)、情绪三步SOP、DISC、冰山三层、口径漂移校准与1-4版迭代
+│   ├── 02b_multi-turn-branches-and-rewrites.md      # 4 套多轮条件分支决策树(客户回什么怎么跟) + 5 组 Bad→Good 逐句改写
 │   ├── 03_visual-cards-and-cross-team-loop.md       # 图文结合规范、750px 边界卡、私密合规、强制原问答与页面反哺
 │   ├── 04_workbook-architecture-and-tracking.md     # 8-Sheet 布局规范、自动公式与 3 张原生动态图表
 │   └── 05_complete-benchmark-playbook.md            # 经实战打磨的 7 大用户任务完整脱敏剧本样板
