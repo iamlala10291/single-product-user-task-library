@@ -57,7 +57,7 @@ class TaskLibraryTests(unittest.TestCase):
         banned = [
             "亲爱的", "扫兴", "绝对静音", "只换不修", "无条件换新", "100%",
             "盖层薄被", "盖一层薄被", "裹毛巾", "晾干后", "小程序", "——",
-            "跟您说实话", "实话实说",
+            "跟您说实话", "实话实说", "我不乱报",
         ]
         for ws in book.worksheets[1:]:
             self.assertNotIn("小程序", ws.title)
