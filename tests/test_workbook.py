@@ -50,3 +50,18 @@ class TaskLibraryTests(unittest.TestCase):
         self.assertEqual(len(book.worksheets),8)
         self.assertEqual(len(book.active._charts),3)
         self.assertIn("部分周期", book.active["A2"].value)
+
+    def test_sample_wording_redlines(self):
+        build_workbook(self.file)
+        book = openpyxl.load_workbook(self.file)
+        banned = [
+            "亲爱的", "扫兴", "绝对静音", "只换不修", "无条件换新", "100%",
+            "盖层薄被", "盖一层薄被", "裹毛巾", "晾干后", "小程序", "——",
+        ]
+        for ws in book.worksheets[1:]:
+            self.assertNotIn("小程序", ws.title)
+            for row in ws.iter_rows(min_row=4, min_col=5, max_col=5, values_only=True):
+                text = row[0] or ""
+                for phrase in banned:
+                    self.assertNotIn(phrase, text, f"{ws.title} 话术包含禁用表述: {phrase}")
+
