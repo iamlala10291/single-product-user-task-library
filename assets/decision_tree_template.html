@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>单品选款决策流程图模板（五段式 × 6轮执行树）</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --ink: #191d24;
+    --muted: #5c6573;
+    --accent: #e64d6a;
+    --teal: #1f6f78;
+    --amber: #b26a00;
+    --line: #dde3ea;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif; background: var(--bg); color: var(--ink); line-height: 1.55; padding: 28px 20px 60px; }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  .sub { color: var(--muted); font-size: 13.5px; margin-bottom: 24px; }
+  .round { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; position: relative; }
+  .round-hd { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; color: #fff; background: var(--ink); }
+  .badge.pink { background: var(--accent); }
+  .badge.teal { background: var(--teal); }
+  .badge.amber { background: var(--amber); }
+  .who { font-size: 12px; color: var(--muted); margin-left: auto; }
+  .say { background: #f8fafc; border-left: 3px solid var(--teal); padding: 10px 14px; border-radius: 6px; font-size: 14px; margin: 8px 0; }
+  .branches { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-top: 12px; }
+  .branch { border: 1px solid var(--line); border-radius: 8px; padding: 12px; background: #fcfdff; }
+  .branch h4 { margin: 0 0 6px; font-size: 13.5px; color: var(--teal); }
+  .branch p { margin: 0; font-size: 13px; color: var(--ink); }
+  .tip { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+  .arrow { text-align: center; color: #9aa4b2; font-size: 18px; margin: -8px 0 8px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>单品选款决策流程图模板（五段式 × 6 轮对话执行层）</h1>
+  <p class="sub">定位：任务库是「知识组织层」，本图是「对话执行层」。五段式决定每一轮内部怎么说，决策树决定多轮之间怎么走。复制本模板并替换为目标单品的真实版本与话术即可用于团队培训。</p>
+
+  <div class="round">
+    <div class="round-hd">
+      <span class="badge">第 1 轮</span>
+      <span class="badge teal">② 共情接住 + ① 轻点差异</span>
+      <span class="who">触发：客户进线问“A款和B款有什么区别？”</span>
+    </div>
+    <div class="say">这两款不是谁比谁高级，主要看您平时怎么用。核心差别在【版本/功能差异1】和【版本/功能差异2】，机身材质和基础体感都挺稳的。</div>
+    <div class="tip">心法：先打破“越贵越好/低配踩雷”的焦虑，不一次性甩 300 字参数表。</div>
+  </div>
+  <div class="arrow">↓</div>
+
+  <div class="round">
+    <div class="round-hd">
+      <span class="badge">第 2 轮</span>
+      <span class="badge teal">③ 输出产品价值（参数翻体验）</span>
+      <span class="who">触发：客户追问具体差异</span>
+    </div>
+    <div class="say">把两项硬差别直接翻成体验：基础款主打即开即用省心；升级款多出【手机远程/进阶玩法】，平时懒得拿手机也能直接按机身键。</div>
+    <div class="tip">心法：绝不干背“几档几毫安”，必须落到“对你意味着什么”。</div>
+  </div>
+  <div class="arrow">↓</div>
+
+  <div class="round">
+    <div class="round-hd">
+      <span class="badge pink">第 3 轮 · 必须主动问</span>
+      <span class="badge amber">① 精准探需（只问会改变 SKU 结论的 2–3 项）</span>
+      <span class="who">触发：答完区别立刻顺势轻问</span>
+    </div>
+    <div class="say">方便问下您这次是更偏爱纯体外放松还是想带入体、平时一个人用还是和伴侣一起？我按您的情况直接帮您定一款，不用挑花眼。</div>
+    <div class="tip">判据：不看提及率，只问“问了会改变 SKU 结论”的问题（全系一致的隐私/静音不问，备答即可）。</div>
+  </div>
+  <div class="arrow">↓</div>
+
+  <div class="round">
+    <div class="round-hd">
+      <span class="badge">第 4 轮</span>
+      <span class="badge teal">③ 按条件给明确结论（分支落位）</span>
+      <span class="who">触发：客户回复偏好</span>
+    </div>
+    <div class="branches">
+      <div class="branch">
+        <h4>分支 A：独享 + 图省心 / 预算优先</h4>
+        <p>直接推【基础单机款】：核心吸震和硅胶材质一致，上手零门槛，性价比最稳。</p>
+      </div>
+      <div class="branch">
+        <h4>分支 B：异地 / 伴侣互动 / 想玩花样</h4>
+        <p>直接推【智能远程款】：支持跨省网络远程 + DIY 节奏，不连手机也能按键，一机两用。</p>
+      </div>
+      <div class="branch">
+        <h4>分支 C：超出本品边界（如强外出走动穿戴）</h4>
+        <p>坦诚说明本品边界，优雅转推店内带磁吸卡扣的穿戴专款，保住全店转化不硬卖。</p>
+      </div>
+    </div>
+  </div>
+  <div class="arrow">↓</div>
+
+  <div class="round">
+    <div class="round-hd">
+      <span class="badge pink">第 5 轮 · 客户不问也要主动给</span>
+      <span class="badge">④ 专业权威背书</span>
+      <span class="who">防漏单关键：客户几乎从不主动问这一段</span>
+    </div>
+    <div class="say">贴身用品您放心，官方直发出厂带一次性塑封、有第三方质检报告可查，售后按店铺现行质保政策兜底，用着踏实。</div>
+  </div>
+  <div class="arrow">↓</div>
+
+  <div class="round">
+    <div class="round-hd">
+      <span class="badge pink">第 6 轮 · 客户不问也要主动给</span>
+      <span class="badge">⑤ 增值与临门一脚</span>
+      <span class="who">收口锁单</span>
+    </div>
+    <div class="say">先领页面券叠加满减就是当前到手价，全程空白无敏纸箱发货、面单只写「生活用品」。拍下如果有不要赠品或放驿站的需求，发订单号给我立刻帮您备注～</div>
+  </div>
+</div>
+</body>
+</html>

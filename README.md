@@ -117,6 +117,7 @@ python3 -m unittest discover -s tests -v
 | :--- | :--- | :--- |
 | **`00_大盘与任务追踪图表`** | 客服主管 / 运营 / 负责人 | 全品周度趋势表 + 各任务调前 vs 调后 W1–W4 成效表 + 红灯场景追踪表 + 事实冲突拍板表 + 未覆盖问法登记区 + **3 张原生动态图表** |
 | **`T1_任务简称` ~ `TN_任务简称`** | 一线客服 / AI 训练师 | 顶部 `Who / What / How` 与 `【深度思考与破局策略】`；正文 10 列（对话阶段 / 用户顾虑 / 细分场景与追问 / 快捷编码 / 标准话术 / 已核图文素材 / 设计逻辑 / 旧话术漏洞与版本演进 / 调前基线 / 调后最新转化） |
+| **`99_上线前AE质检表`** | 客服组长 / 质检 | 内置 A 事实 / B 红线 / C 结构 / D 匹配 / E 抽检闭环 12 条上线前逐项打勾卡口与返工记录 |
 
 ---
 
@@ -134,9 +135,14 @@ single-product-user-task-library/
 │   ├── 02b_multi-turn-branches-and-rewrites.md      # 4 套多轮条件分支树（人机双轨）+ 5 组 Bad→AI腔→真人高转化改写
 │   ├── 03_visual-cards-and-cross-team-loop.md       # 图文结合规范、750px 边界卡、素材先核红线、强制原问答与页面反哺
 │   ├── 04_workbook-architecture-and-tracking.md     # 多 Sheet 布局、JSON 字段说明、公式验收与双周复盘方法
-│   └── 05_complete-benchmark-playbook.md            # 经实战打磨的 7 大用户任务完整脱敏样板（真人白话校准版）
+│   ├── 05_complete-benchmark-playbook.md            # 经实战打磨的 7 大用户任务完整脱敏样板（真人白话校准版）
+│   ├── 06_qa-checklist-and-guardrails.md            # 上线前 A–E 质检打勾清单、10 类可执法禁用词、三源排序与三工位分工
+│   ├── 07_ten-step-production-sop.md                # 全链路十步生产 SOP（14 列主表、场景实测、双出口交付、9 项绑定与导入排错）
+│   └── 08_multi-category-adaptation.md              # 5 大品类（女用/男用/内衣/避孕套/情趣液体）适配差异、任务模板与禁忌
+├── assets/
+│   └── decision_tree_template.html                  # 单品选款决策流程图 HTML 模板（五段式 × 6 轮对话执行层）
 ├── scripts/
-│   ├── build_task_library_workbook.py               # 标准工作簿与 3 张原生动态图表生成器
+│   ├── build_task_library_workbook.py               # 标准工作簿、3 张原生动态图表与 99_上线前AE质检表生成器
 │   └── input.example.json                           # 跨品类通用的折叠杯输入样例（JSON）
 └── tests/
     └── test_workbook.py                             # 自动化单测（公式/图表/校验 + 话术红线自动巡检）
