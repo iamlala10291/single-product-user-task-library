@@ -148,8 +148,9 @@ single-product-user-task-library/
 ├── install.sh / install.ps1                         # macOS / Linux / Windows 一键安装脚本
 ├── references/
 │   ├── 01_data-caliber-and-task-mining.md           # 严格纯售前锁口径、3 大避坑铁律与 5 类事实冲突
-│   ├── 02_script-design-and-style-guide.md          # 语气人设锚点、真人白话与去AI味红线、议价价值感、缺参数冰山承接与买家自检
+│   ├── 02_script-design-and-style-guide.md          # 醉清风服务理念底座、语气人设锚点、真人白话与去AI味红线、议价价值感、缺参数承接与售后四步
 │   ├── 02b_multi-turn-branches-and-rewrites.md      # 4 套多轮条件分支树（人机双轨）+ 5 组 Bad→AI腔→真人高转化改写
+│   ├── style_guardrails.json                        # 机器可读的红线词与服务理念体检规则（单测与批量评测共享）
 │   ├── 03_visual-cards-and-cross-team-loop.md       # 图文结合规范、750px 边界卡、素材先核红线、强制原问答与页面反哺
 │   ├── 04_workbook-architecture-and-tracking.md     # 多 Sheet 布局、JSON 字段说明、公式验收与双周复盘方法
 │   ├── 05_complete-benchmark-playbook.md            # 经实战打磨的 7 大用户任务完整脱敏样板（真人白话校准版）

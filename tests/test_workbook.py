@@ -54,13 +54,19 @@ class TaskLibraryTests(unittest.TestCase):
         self.assertIn("部分周期", book.active["A2"].value)
 
     def test_sample_wording_redlines(self):
+        guardrails_path = Path(__file__).parents[1] / 'references' / 'style_guardrails.json'
+        self.assertTrue(guardrails_path.is_file(), "缺少 references/style_guardrails.json")
+        guardrails = json.loads(guardrails_path.read_text(encoding='utf-8'))
+        self.assertIn("philosophy", guardrails)
+        self.assertIn("redlines", guardrails)
+
+        banned = []
+        for group in guardrails["redlines"].values():
+            if group.get("severity") == "error" or group.get("label") == "AI书面标点":
+                banned.extend(group.get("phrases", []))
+
         build_workbook(self.file)
         book = openpyxl.load_workbook(self.file)
-        banned = [
-            "亲爱的", "扫兴", "绝对静音", "只换不修", "无条件换新", "100%",
-            "盖层薄被", "盖一层薄被", "裹毛巾", "晾干后", "小程序", "——",
-            "跟您说实话", "实话实说", "我不乱报",
-        ]
         for ws in book.worksheets[1:]:
             self.assertNotIn("小程序", ws.title)
             for row in ws.iter_rows(min_row=4, min_col=5, max_col=5, values_only=True):
