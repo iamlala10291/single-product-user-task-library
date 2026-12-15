@@ -21,7 +21,8 @@ class TaskLibraryTests(unittest.TestCase):
         self.data['tasks'][0]['rows'][0][4] = '=1+1'
         build_workbook(self.file, self.data)
         book = openpyxl.load_workbook(self.file)
-        self.assertEqual(len(book.worksheets), 3)
+        self.assertEqual(len(book.worksheets), 4)
+        self.assertEqual(book.sheetnames[-1], '99_上线前AE质检表')
         self.assertEqual(book.worksheets[1]['E4'].data_type, 's')
         dashboard = book.active
         self.assertEqual(len(dashboard._charts), 3)
@@ -47,7 +48,8 @@ class TaskLibraryTests(unittest.TestCase):
     def test_original_sample(self):
         build_workbook(self.file)
         book = openpyxl.load_workbook(self.file)
-        self.assertEqual(len(book.worksheets),8)
+        self.assertEqual(len(book.worksheets), 9)
+        self.assertEqual(book.sheetnames[-1], '99_上线前AE质检表')
         self.assertEqual(len(book.active._charts),3)
         self.assertIn("部分周期", book.active["A2"].value)
 

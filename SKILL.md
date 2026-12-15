@@ -31,7 +31,8 @@ python3 scripts/build_task_library_workbook.py --input scripts/input.example.jso
 | 设计图文结合话术、750px 边界说明卡、私密合规红线、智能客服强制原问答与运营页面反哺 | [references/03_visual-cards-and-cross-team-loop.md](references/03_visual-cards-and-cross-team-loop.md) | 750px 图文卡清单、素材先核红线、强制原问答清单、详情页/随箱卡优化回传 |
 | 搭建「00_大盘图表 + N 个一任务一 Sheet」多表结构与 3 张原生动态图表 | [references/04_workbook-architecture-and-tracking.md](references/04_workbook-architecture-and-tracking.md) | 可导入钉钉/飞书/Excel 的多 Sheet 工作簿与自动公式看板 |
 | 查看经过实战打磨的 7 大用户任务完整脱敏样板（真人白话校准版） | [references/05_complete-benchmark-playbook.md](references/05_complete-benchmark-playbook.md) | 7 大人群完整剧本范本（可直接照结构与语气复刻到新单品） |
-| 一键生成带样式、纵向合并单元格、策略栏和 3 张原生动态图表的 `.xlsx` | [scripts/build_task_library_workbook.py](scripts/build_task_library_workbook.py) | 标准 8-Sheet `.xlsx` 交付件 |
+| 执行上线前 A–E 五维质检打勾、配置可执法禁用词硬拦截与三工位分工卡口 | [references/06_qa-checklist-and-guardrails.md](references/06_qa-checklist-and-guardrails.md) | A–E 质检打勾表、10 类可执法红线、三源事实排序、主管/训练师/组长三工位分工 |
+| 一键生成带样式、纵向合并单元格、策略栏、3 张原生动态图表与 `99_上线前AE质检表` 的 `.xlsx` | [scripts/build_task_library_workbook.py](scripts/build_task_library_workbook.py) | 标准多 Sheet `.xlsx` 交付件（支持 `--input` JSON 数据驱动） |
 
 ---
 

@@ -780,6 +780,57 @@ def build_workbook(out_path: str, config=None):
             ws.column_dimensions[get_column_letter(i)].width = w
         ws.freeze_panes = "E4"
 
+    # --- Final Sheet: 99_上线前AE质检表 (Pre-launch QA Gate) ---
+    ws_qa = wb.create_sheet("99_上线前AE质检表")
+    ws_qa.views.sheetView[0].showGridLines = True
+    ws_qa.merge_cells("A1:G1")
+    ws_qa["A1"] = f"{meta['name']}｜上线前 A–E 五维质检打勾表（全部通过方可导入智能客服与发一线）"
+    ws_qa["A1"].font, ws_qa["A1"].alignment = TITLE_F, WRAP_ML
+    ws_qa.row_dimensions[1].height = 28
+
+    ws_qa.merge_cells("A2:G2")
+    ws_qa["A2"] = "分工卡口：主管定口径与任务边界 ｜ AI训练师写剧本与配成链 ｜ 组长执行本表 A–E 逐条打勾与上线后 48h 抽检。"
+    ws_qa["A2"].font, ws_qa["A2"].fill, ws_qa["A2"].alignment = GRAY_F, SUB, WRAP_ML
+    ws_qa.row_dimensions[2].height = 24
+
+    qa_headers = ["维度", "编号", "上线前核验项", "合格标准", "负责工位", "核验结果(打勾)", "备注/返工记录"]
+    ws_qa.row_dimensions[3].height = 26
+    for i, h in enumerate(qa_headers, 1):
+        c = ws_qa.cell(row=3, column=i, value=h)
+        c.fill = GREEN_HDR if i >= 6 else NAVY
+        c.font, c.alignment, c.border = WHITE_B, WRAP_CTR, BORDER
+
+    qa_items = [
+        ("A 事实层", "A1", "事实冲突拍板清单已由运营/产研定稿，未拍板项已改用保守表述", "0 处口径打架", "主管", "☐ 待检", ""),
+        ("A 事实层", "A2", "净重 vs 含包装重、登记分贝、充放电时长、分批次快充适配已按三源核实并标版本戳", "0 处无出处编造", "训练师", "☐ 待检", ""),
+        ("B 红线层", "B1", "全表扫描 10 类禁用词（绝对化/拉踩/违规退换引导/暴露系统等）为 0 命中", "0 红线违规", "组长", "☐ 待检", ""),
+        ("B 红线层", "B2", "所有提及发图/视频的话术均已完成「素材先核」（确认有原件且合规，无“稍后发您”）", "0 虚假发图承诺", "训练师", "☐ 待检", ""),
+        ("B 红线层", "B3", "7 类高危场景（价格/隐私面单/物理参数/清洗/质保/合规/图文）已标记强制原问答", "高危项全锁死", "训练师", "☐ 待检", ""),
+        ("C 结构层", "C1", "任务拆分符合 4 条量化标准（Who不同 / 入口独立 / 样本≥100 / 子场景成交率差≥10pp）", "任务边界清晰", "主管", "☐ 待检", ""),
+        ("C 结构层", "C2", "机器人首轮 ≤150 字（短气泡三段式），高意向/复杂场景补齐「权威背书+临门一脚」", "符合人机双轨", "组长", "☐ 待检", ""),
+        ("C 结构层", "C3", "反推检验：删掉“真需求/顾虑”列后仍不止是在干答题；全篇满足零新困惑原则", "真共情不套壳", "组长", "☐ 待检", ""),
+        ("D 匹配层", "D1", "覆盖完整性校验通过（长尾进兜底层，行数与原声场景矩阵对得上，无空洞）", "0 漏覆盖", "训练师", "☐ 待检", ""),
+        ("D 匹配层", "D2", "优先排查「无法识别」原声并补齐核心词；追问链已配 3 字段成链（≥10条且≥5%进猜你想问）", "命中率实测达标", "训练师", "☐ 待检", ""),
+        ("E 抽检闭环", "E1", "上线前按相同高频问法分别实测人工、机器人与详情页三端口径一致", "三端 100% 一致", "组长", "☐ 待检", ""),
+        ("E 抽检闭环", "E2", "上线后 48h 抽检 30 条真实会话记录返工原因，并安排每周回填大盘 W1–W4 成交率", "进入周度 pp 闭环", "组长", "☐ 待检", ""),
+    ]
+    qr = 4
+    for dim, qid, item, std, role, res, note in qa_items:
+        ws_qa.row_dimensions[qr].height = 34
+        for ci, v in enumerate([dim, qid, item, std, role, res, note], 1):
+            cell = write_cell(ws_qa, qr, ci, v)
+            cell.border = BORDER
+            cell.font = STAGE_F if ci == 1 else (BOLD_F if ci == 2 else BODY_F)
+            cell.alignment = WRAP_CTR if ci in (1, 2, 4, 5, 6) else WRAP_ML
+            if ci == 1: cell.fill = STAGE_FILL
+            elif ci >= 6: cell.fill = TRACK
+            elif qr % 2 == 0: cell.fill = ZEBRA
+        qr += 1
+    merge_vertical(ws_qa, 1, 4, qr - 1)
+    for i, w in enumerate([14, 8, 44, 18, 11, 14, 22], 1):
+        ws_qa.column_dimensions[get_column_letter(i)].width = w
+    ws_qa.freeze_panes = "A4"
+
     wb.save(out_path)
     print(f"Saved: {out_path} ({len(wb.sheetnames)} sheets)")
 
