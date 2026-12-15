@@ -18,16 +18,33 @@
 
 ---
 
-## 二、全链路作战流程
+## 二、完整十步作战流程（具体每一步怎么做）
 
 ```mermaid
 flowchart LR
-    A["1. 锁口径 & 挖任务<br/>近90天纯售前清洗<br/>排查5类事实冲突"] --> B["2. 定架构 & 语气锚点<br/>一任务一Sheet<br/>人设卡 + 金牌原话"]
-    B --> C["3. 写白话剧本 & 分支<br/>人机双轨 + || 短气泡<br/>愉悦预期 + 缺参数承接"]
-    C --> D["4. 去AI味自检门禁<br/>4项买家视角压测<br/>红线词/安全边界校验"]
-    D --> E["5. 生成标准工作簿<br/>00_大盘图表 + T1~TN<br/>3张原生动态图表"]
-    E --> F["6. 上线 & 双周闭环<br/>强制原问答 + 750px卡<br/>W1~W4回填 + 页面反哺"]
+    S1["1. 取数去噪<br/>近3月纯售前+6类去噪"] --> S2["2. 实测场景<br/>逐条测场景+留session"]
+    S2 --> S3["3. 先补核心词<br/>无法识别二次分类复跑"]
+    S3 --> S4["4. 拆任务填主表<br/>4标准拆任务+14列主表"]
+    S4 --> S5["5. 对旧话术拍冲突<br/>拉原话术忌答+T-1拍板"]
+    S5 --> S6["6. 写双出口白话<br/>语气锚点+人机双轨+追问"]
+    S6 --> S7["7. AE质检与绑定<br/>12条打勾+9项系统绑定"]
+    S7 --> S8["8. 出表与成链导入<br/>3字段成链+强制原问答"]
+    S8 --> S9["9. 决策树与留存<br/>HTML决策树+主表存档"]
+    S9 --> S10["10. 周度闭环反哺<br/>W1~W4回填+页面优化"]
 ```
+
+| 步 | 负责角色 | 具体怎么做（操作指引） | 产出物 | 验收卡口（不达标不往下走） | 对应手册 |
+| :---: | :--- | :--- | :--- | :--- | :--- |
+| **1** | 训练师 | 用**链接 ID 正则反查**导出近 3 个月（至少 ≥3 周）会话明细；4 步清洗剥离售后与伪售前；删 6 类噪音但保留业务碎片并做上文继承；算出全品当日成交率基线 | 严格纯售前全量原声表 | 原声未抽样、可归类率 ≥85%、单链接命中率 3%–10% | [01](references/01_data-caliber-and-task-mining.md) · [07](references/07_ten-step-production-sop.md) |
+| **2** | 训练师 | 将全量原声**逐条实测**智能客服当前命中的场景名（绝不按规则推算，并同步保留 `session_id`） | 原声→场景对照表 | 场景数为几百量级，且保留会话归属 | [07](references/07_ten-step-production-sop.md) |
+| **3** | 训练师+主管 | 抽出「无法识别 + 表达疑问」原声，结合系统已有行业场景清单做二次分类（严禁自造场景名），**先补核心词复跑验证**再写话术 | 修正后场景归属表 | 人工逐条审过，复跑后无法识别率明显下降（目标 <10%） | [01](references/01_data-caliber-and-task-mining.md) · [07](references/07_ten-step-production-sop.md) |
+| **4** | 主管+训练师 | 用 **4 条硬标准**（Who 不同 / 入口独立 / 样本 ≥100 / 子场景成交率差 ≥10pp）拆出 5–10 个用户任务；按时间序算「下一句」追问（≥10 条且 ≥5% 进猜你想问）；穷尽原声填入 **14 列主表**（必填真需求与真实顾虑），长尾进兜底层不做 TOP 截断 | 任务边界 + 14 列主表 | 任务数锁定、每行原声带括号次数、K 列真实顾虑非空 | [01](references/01_data-caliber-and-task-mining.md) · [07](references/07_ten-step-production-sop.md) · [08](references/08_multi-category-adaptation.md) |
+| **5** | 训练师+主管 | 拉取系统原话术（回填 4 列，重点提取灰底框完整版与**忌答**）；按三源可靠性排序核查 5 类事实冲突，交运营/产研在 T-1 拍板定死唯一口径并挂**版本戳** | 原话术参考 + 冲突拍板表 | 0 处参数打架；未拍板项已改用保守表述 | [01](references/01_data-caliber-and-task-mining.md) · [06](references/06_qa-checklist-and-guardrails.md) |
+| **6** | 训练师 | 先定店铺**语气人设锚点**；按五段式心法 + 去 AI 味红线撰写**双出口初稿**：机器人版单句自包含 ≤150 字，人工版用 `\|\|` 短气泡（15–45 字）；探需只问会改变 SKU 结论的 2–3 项；主动补齐第 4 段权威与第 5 段临门；完成**素材先核**与成品 5 问/FABE 校验 | 双出口话术 + 多轮分支树 | 过 4 项买家视角自检 + 成品 5 问，0 表演腔与未核素材 | [02](references/02_script-design-and-style-guide.md) · [02b](references/02b_multi-turn-branches-and-rewrites.md) · [05](references/05_complete-benchmark-playbook.md) |
+| **7** | 组长+训练师 | 逐条执行 **`99_上线前AE质检表`**（A 事实 / B 红线 / C 结构 / D 匹配 / E 三端实测）；核对 **9 项系统绑定**（尤其订单状态限「售前,发货前」防抢答售后、单图 ≤5M） | 审核通过话术 + 绑定清单 | A–E 12 项全部打勾、10 类禁用词 0 命中 | [06](references/06_qa-checklist-and-guardrails.md) · [07](references/07_ten-step-production-sop.md) |
+| **8** | 训练师 | 运行 `build_task_library_workbook.py --input ...` 一键生成多 Sheet 工作簿（可导入钉钉/飞书）；智能客服按 **3 字段成链**（首次回复+二次回复+上文核心词）批量导入，7 类高危项锁死**强制原问答** | 多 Sheet 工作簿 + 已导入知识库 | 导入成功数 = 提交数，测试窗抽检 10 条命中 | [03](references/03_visual-cards-and-cross-team-loop.md) · [04](references/04_workbook-architecture-and-tracking.md) · [07](references/07_ten-step-production-sop.md) |
+| **9** | 训练师+组长 | 14 列主表按版本号共享留存（旧版不删）；基于 [decision_tree_template.html](assets/decision_tree_template.html) 汇编本品选款决策流程图用于新人培训 | 归档主表 + 决策树 HTML | 团队可查可复训，知识组织层与对话执行层对齐 | [assets/decision_tree_template.html](assets/decision_tree_template.html) · [07](references/07_ten-step-production-sop.md) |
+| **10** | 组长+主管 | 上线 48h 内抽检 30 条真实会话记返工频次；每周在 `00_大盘与任务追踪图表` 回填 W1–W4 成交率与命中率，3 张图表自动出净提升（pp）；连续 2 周达标定版，高频仍居高不下项回传运营改详情页/随箱卡 | 周度追踪看板 + 页面反哺单 | 四项指标有基线有回填，形成话术+页面双闭环 | [03](references/03_visual-cards-and-cross-team-loop.md) · [04](references/04_workbook-architecture-and-tracking.md) |
 
 ---
 
