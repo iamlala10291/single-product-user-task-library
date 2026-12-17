@@ -183,14 +183,3 @@ single-product-user-task-library/
 ## 九、隐私与脱敏说明
 
 本仓库为公开方法论与通用样板 Skill，所有示例数据均已彻底脱敏，不含真实客户信息、企业内部人员实名、私有数据库或内网链接。实际应用于企业内部单品时，请在本地离线清洗原始会话数据后再填入模板。
-
----
-
-## 十、更新记录（公开仓库）
-
-| 日期 | 提交 | 摘要 |
-| :--- | :--- | :--- |
-| 2026-12-17 | `7874eda` | **同语义多问法全收录 + 训练师逐条测命中**：答案可共用，每一种问法变体必须进 I 列／触发词；训练师对每条问法实测定位场景，飘景或无法识别＝未过关（见 [01](references/01_data-caliber-and-task-mining.md) §7.2、[07](references/07_ten-step-production-sop.md) 第 2–3 步、[06](references/06_qa-checklist-and-guardrails.md) D 层） |
-| 2026-12-17 | `8a7cb81` | **单品问法穷尽与语义剥离**：仅完全同义可合并答案；语义不同或答法必须不同（含 Who／任务差）必须剥场景（[01](references/01_data-caliber-and-task-mining.md) §7） |
-| 2026-12-17 | `5fcc18d` | **02c 按需精读、不降智不拖时延**：仅临门／优惠／嫌贵读对应分册一节；禁止用卖点软说换速度 |
-| 2026-12-17 | `05d3cc1` | **新增 [02c 十八分册美好想象专册](references/02c_category-imagination-playbook.md)**：临门先分册画面再券赠；联动 `02`／`02b`／`05`／`06`／`08`／`style_guardrails.json` |
