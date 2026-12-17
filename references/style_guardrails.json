@@ -36,13 +36,17 @@
       ]
     },
     "self_defeating_and_defensive": {
-      "label": "自证清白/防御性尾句",
+      "label": "自证清白/防御性尾句/售后推诿敷衍",
       "severity": "error",
       "phrases": [
         "跟您说实话",
         "实话实说",
         "我不乱报",
         "不乱给您报",
+        "找售后确认",
+        "帮您转售后",
+        "先不用往坏了想",
+        "多半是正常的",
         "如果遇到质量问题按政策处理",
         "如果是商品质量问题，按本单质保政策处理",
         "以您收到后实际感受为准",
@@ -97,9 +101,19 @@
         "预算偏高"
       ]
     },
+    "channel_persona_mismatch": {
+      "label": "渠道人设串台（非喵喜店自称小喵）",
+      "severity": "error",
+      "phrases": [
+        "小喵",
+        "喵殿下",
+        "本喵"
+      ],
+      "note": "仅当会话明确是喵喜店接待或同事点名要求喵喜话术时允许；京东客服群/售后群一律禁用"
+    },
     "missing_param_brushoff": {
       "label": "缺参数查表摊手/空头承诺",
-      "severity": "warn",
+      "severity": "error",
       "phrases": [
         "资料没有标注",
         "资料还没补充完整",
@@ -112,8 +126,37 @@
         "系统查不到",
         "稍后回复您",
         "确认好马上回复您",
-        "稍后发您"
+        "稍后发您",
+        "稍等哈",
+        "再帮您确认一下",
+        "再帮您核实",
+        "帮您跟产品确认"
       ]
+    },
+    "price_lead_closing": {
+      "label": "临门开场锁死比价（缺美好想象）",
+      "severity": "error",
+      "phrases": [
+        "您是在比价吧",
+        "我帮您看别家是不是同款",
+        "帮您对一下是不是同规格",
+        "帮您对一下是不是同款",
+        "别家看到更便宜的，可以发我看看"
+      ],
+      "note": "优惠/礼赠/临门须先按 02c 写分册美好想象；仅当客户主动揪住别家更便宜时才可轻接比价"
+    },
+    "feature_soft_speak_as_imagination": {
+      "label": "卖点软说冒充美好想象",
+      "severity": "warn",
+      "phrases": [
+        "液态硅胶很软弹",
+        "柔软有弹性的液态硅胶",
+        "手动可以按自己节奏",
+        "手动款非电动",
+        "开箱带润滑液很方便",
+        "链接里还带润滑液这些实用赠品"
+      ],
+      "note": "须改写成身体/穿着/安心画面；参见 02c"
     },
     "ai_punctuation": {
       "label": "AI书面标点",
@@ -137,6 +180,21 @@
     "concrete_next_step": {
       "label": "明确可执行下一步",
       "keywords": ["可以先", "建议", "直接", "帮您", "核对", "发您", "步骤", "先试", "联系我们", "安排"]
+    },
+    "bodily_imagination": {
+      "label": "收货/使用美好想象信号",
+      "keywords": ["送进去", "含住", "包裹", "温温热热", "一下一下", "想停就停", "穿上后", "镜子前", "涂上以后", "躺平", "解放双手", "贴合"]
     }
+  },
+  "closing_playbook": {
+    "required_order": [
+      "recognize_category_booklet",
+      "verify_real_features",
+      "write_imagination_axis",
+      "add_up_to_two_features",
+      "short_gift_shipping_price",
+      "binary_choice_close"
+    ],
+    "reference": "02c_category-imagination-playbook.md"
   }
 }
