@@ -29,7 +29,7 @@ python3 scripts/build_task_library_workbook.py --input scripts/input.example.jso
 | 定店铺语气锚点、贯彻醉清风服务理念底座、写去AI味真人白话（分气泡+人机双轨）、避开表演式共情与身体/伴侣偏见、处理缺参数与售后四步 | [references/02_script-design-and-style-guide.md](references/02_script-design-and-style-guide.md) | 服务理念底座、语气人设卡、禁用词与白话对照表、缺参数承接、售后四步与买家视角自检门禁 |
 | 机器可读的话术红线与服务理念体检配置（供单测与批量评测直接读取） | [references/style_guardrails.json](references/style_guardrails.json) | 结构化禁用词、安全/偏见红线、AI标点规则与正向服务信号清单 |
 | 写“已知不重问 + 客户回什么怎么跟”多轮分支树 & Bad→Best 逐句改写演练 | [references/02b_multi-turn-branches-and-rewrites.md](references/02b_multi-turn-branches-and-rewrites.md) | 4 套高频多轮分支决策树（含人机双轨）+ 5 组敷衍/模板腔→真人高转化逐句改写 |
-| 十八分册临门「美好想象」主轴／时间线／样例／禁区 | [references/02c_category-imagination-playbook.md](references/02c_category-imagination-playbook.md) | 先认分册再写画面；1 主轴 + ≤2 已核功能；对齐客服部 18 册服务标准 |
+| 十八分册临门「美好想象」主轴／时间线／样例／禁区 | [references/02c_category-imagination-playbook.md](references/02c_category-imagination-playbook.md) | **仅临门／优惠／嫌贵按需精读对应分册一节**（勿整本灌入）；1 主轴 + ≤2 已核功能；画面质量不降、不对参数题加载 |
 | 设计图文结合话术、750px 边界说明卡、私密合规红线、智能客服强制原问答与运营页面反哺 | [references/03_visual-cards-and-cross-team-loop.md](references/03_visual-cards-and-cross-team-loop.md) | 750px 图文卡清单、素材先核红线、强制原问答清单、详情页/随箱卡优化回传 |
 | 搭建「00_大盘图表 + N 个一任务一 Sheet」多表结构与 3 张原生动态图表 | [references/04_workbook-architecture-and-tracking.md](references/04_workbook-architecture-and-tracking.md) | 可导入钉钉/飞书/Excel 的多 Sheet 工作簿与自动公式看板 |
 | 查看经过实战打磨的 7 大用户任务完整脱敏样板（真人白话校准版） | [references/05_complete-benchmark-playbook.md](references/05_complete-benchmark-playbook.md) | 7 大人群完整剧本范本（可直接照结构与语气复刻到新单品） |

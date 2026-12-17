@@ -195,6 +195,8 @@
       "short_gift_shipping_price",
       "binary_choice_close"
     ],
-    "reference": "02c_category-imagination-playbook.md"
+    "reference": "02c_category-imagination-playbook.md",
+    "load_policy": "on_demand_section_only",
+    "latency_note": "Only for 优惠/嫌贵/临门/对客逼单; read the matched booklet section, not the full 18-book file. Never trade bodily imagination for shorter soft-speak templates."
   }
 }
